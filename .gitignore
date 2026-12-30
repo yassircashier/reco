@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+cashrec.db
+backups/
+*.db
+*.db-shm
+*.db-wal
+
+dist/
+
+README.zip

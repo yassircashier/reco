@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Daily Cash Reconciliation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4f6fb;--cd:#fff;--tx:#1b2433;--mu:#5b6678;--bd:#d6dceb;--ac:#2f5597;--dk:#1f3864;--ok:#0a7a3d;--okb:#d4f1de;--bad:#b3261e;--badb:#fbd9d6;--inp:#fffbe0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--cd:#18202f;--tx:#e8edf7;--mu:#9aa6bc;--bd:#2c374d;--ac:#4c74c4;--dk:#9db8ee;--ok:#6fdc9b;--okb:#12391f;--bad:#ff8f86;--badb:#41201e;--inp:#2a2a14}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 Arial,sans-serif}
+.w{max-width:1320px;margin:0 auto;padding:14px}h1{font-size:20px;margin:0 0 8px;color:var(--dk)}h2{font-size:15px;margin:0 0 10px;color:var(--dk)}
+.tabs{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.tabs button{padding:8px 16px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);border-radius:8px;font-weight:bold;cursor:pointer}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-size:11px;font-weight:bold;color:var(--mu);margin-bottom:3px}input,select{width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--inp);color:var(--tx);font:inherit}
+.b{padding:9px 16px;border:0;border-radius:6px;background:var(--ac);color:#fff;font-weight:bold;cursor:pointer;margin:2px 6px 2px 0}.b.s{background:var(--mu)}.b.r{background:var(--bad)}
+.sub{color:var(--mu);font-size:12px;margin:6px 0}.msg{font-weight:bold;margin-left:6px;color:var(--ok)}.hide{display:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal .h{text-align:center;font-size:11px;font-weight:bold;color:var(--mu)}
+.dy{min-height:62px;border:1px solid var(--bd);border-radius:6px;padding:4px;font-size:11px;cursor:pointer;background:var(--cd)}.dy b{font-size:13px}.dy.e{opacity:.35;border:0;cursor:default}.dy.sun{background:var(--bg)}
+.dy.EXCESS{background:var(--okb)}.dy.SHORT{background:var(--badb)}.dy span{display:block;font-weight:bold}.dy.EXCESS span{color:var(--ok)}.dy.SHORT span{color:var(--bad)}.dy.OK{border-color:var(--ok)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th{background:var(--ac);color:#fff;padding:6px 8px;font-size:11px}td{padding:5px 8px;border-bottom:1px solid var(--bd);text-align:right}td:first-child{text-align:left}tr.t td{font-weight:bold;background:var(--bg)}
+.st{padding:2px 8px;border-radius:10px;font-weight:bold;font-size:11px}.EXCESS.st{background:var(--okb);color:var(--ok)}.SHORT.st{background:var(--badb);color:var(--bad)}.OK.st{background:var(--bd)}.neg{color:var(--bad)}
+.li{display:grid;grid-template-columns:1fr 120px 34px;gap:6px;margin-bottom:5px}.li button{border:0;background:var(--bad);color:#fff;border-radius:6px;cursor:pointer}
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.sm div{background:var(--bg);border-radius:8px;padding:8px}.sm small{color:var(--mu);font-weight:bold;font-size:10px}.sm p{margin:2px 0 0;font-size:16px;font-weight:bold;color:var(--dk)}
+.dy small{color:var(--mu);font-size:10px}.xwr{display:block}.xg{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start}.xcol{display:flex;flex-direction:column;gap:14px;min-width:0}.xsk{position:sticky;top:8px}
+.xc{background:var(--cd);border:1px solid var(--bd);border-radius:10px;overflow:hidden}.xh2{background:var(--ac);color:#fff;font-weight:bold;font-size:13px;letter-spacing:.6px;padding:9px 12px}.xc .sc{overflow-x:auto}.xc .mr{padding:6px 10px;background:var(--bg)}
+.xs{width:100%}.xs tr:nth-child(even) td{background:#f6f8fd}.xs tr.tt td{background:#e3eaf9!important}.xs input:focus,.xs select:focus{outline:2px solid #4c74c4;outline-offset:-2px;background:#fffbe0}
+.kt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kt>div{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:8px 12px}.kt small{display:block;color:var(--mu);font-weight:bold;font-size:10px}.kt b{font-size:18px;color:var(--dk)}.kt i{font-style:normal;font-weight:bold;font-size:11px;margin-left:6px}
+.kt .vb.EXCESS{background:var(--okb);border-color:var(--ok)}.kt .vb.SHORT{background:var(--badb);border-color:var(--bad)}.kt .vb.EXCESS b,.kt .vb.EXCESS i{color:var(--ok)}.kt .vb.SHORT b,.kt .vb.SHORT i{color:var(--bad)}
+@media(max-width:960px){.xg{grid-template-columns:1fr}.xsk{position:static}}.lkd{opacity:.5;pointer-events:none}
+.xs{border-collapse:collapse;font-size:12px;background:#fff;color:#000}.xs th{background:#d9d9d9;color:#000;border:1px solid #888;padding:3px 6px}.xs td{border:1px solid #aaa;padding:0;background:#fff;color:#000;text-align:left}
+.xs input{border:0;border-radius:0;padding:3px 5px;background:#fff;color:#000;font:12px Arial;width:100%}.xs input.xa{text-align:right;width:100%;min-width:92px}.xs input:not([readonly]):not(:disabled){background:transparent}.xs input:focus{background:#fffbe0!important}.xs input.xl{width:100%;min-width:170px}.xs input.xr{width:130px}.xs input:disabled{background:#e3e3e3}.xs input[readonly]{background:#e3e3e3;font-weight:bold}
+.xs td.lb{padding:3px 6px;font-weight:bold;background:#f2f2f2;white-space:nowrap}.xs td.n{padding:3px 6px;text-align:right;font-weight:bold;background:#f2f2f2}
+.xs select{border:0;background:#fff;color:#000;font:12px Arial;padding:3px;width:100%;min-width:120px}.xs select:disabled{background:#e3e3e3;color:#888}.ut td{text-align:left}.ut td input,.ut td select{min-width:130px}
+.fl{color:var(--bad);font-size:11px}
+.gr{border-collapse:collapse;table-layout:fixed;width:1180px;background:#fff;color:#000;font:12px Arial}
+.gr th{background:#e6e6e6;color:#333;border:1px solid #bbb;padding:2px;font-size:11px;text-align:center}
+.gr td{border:1px solid #d4d4d4;padding:0;height:22px;text-align:left;overflow:hidden;background:#fff;color:#000}
+.gr td.bx{border-color:#444}.gr td.h{font-weight:bold;padding:2px 5px}.gr td.r{text-align:right;padding:2px 5px}
+.gr input{border:0;border-radius:0;padding:2px 5px;width:100%;height:21px;background:transparent;color:#000;font:12px Arial}
+.gr input.n{text-align:right}.gr input:focus{outline:2px solid #1a7f37;outline-offset:-2px;background:#fff}
+#lg,#dm2{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+#dm2{background:rgba(0,0,0,.45)}#lg.hide,#dm2.hide,#ctx.hide{display:none}
+#lg>div,#dm2>div{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:22px;width:320px}
+#lg label,#dm2 label{margin-top:10px}
+#ctx{position:fixed;z-index:30;box-shadow:0 3px 10px #0005}
+.sc.gw{overflow:auto;max-height:710px}.gr{width:auto}.gr td{height:17px}.gr input{height:16px;font-size:11px;padding:0 3px}.gr td.h,.gr td.r{padding:0 3px;font-size:11px;white-space:nowrap}
+.gr tr:first-child th{position:sticky;top:0;z-index:2}.gr th{padding:0;height:17px}.gr tr>th:first-child{position:sticky;left:0}
+#v2:not(.hide){position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;padding:4px 6px;overflow:hidden}
+#v2>.c{margin:0;padding:3px 6px}#v2 label{display:none}#v2 .g{display:flex;gap:6px;align-items:center}#v2 .g>div{width:170px}#v2 input#i_d,#v2 select#i_cs{padding:3px}#v2 .sub{margin:0;font-size:11px}#v2>.c:first-child{display:flex;gap:10px;align-items:center}
+#xw{display:flex;flex-direction:column-reverse;justify-content:flex-end}#xw .b{padding:4px 10px}#xw .sub{display:none}
+#v2 .gr{--rh:calc((100vh - 112px)/var(--n,41)*var(--zr,1));width:calc(100%*var(--zc,1))}
+#xw{flex:1;min-height:0}#xh{display:flex;flex-direction:column;min-height:0;flex:1}#xh>.b{align-self:flex-start;flex:none}#v2 #xh .sc.gw{min-height:0}#v2 #xh.z .sc.gw{overflow:auto}
+#v2 .sc.gw{overflow:hidden;max-height:none}#v2 .gr{width:100%}
+#v2 .gr tr,#v2 .gr td,#v2 .gr th{height:var(--rh)}#v2 .gr th,#v2 .gr td{line-height:1;font-size:calc(var(--rh)*.68)}
+#v2 .gr input{display:block;height:calc(var(--rh) - 1px);font-size:calc(var(--rh)*.7);padding:0 3px}
+.gr td.sel{background:#cfe3ff!important;box-shadow:inset 0 0 0 1px #1a73e8}
+#v2 .gr{--rh:calc(100vw*.0155*var(--zr,1))}#v2 .sc.gw{flex:1;overflow:auto}#v2 .gr th,#v2 .gr td,#v2 .gr input{font-size:calc(var(--rh)*.52)}
+.pw{-webkit-text-security:disc}
+@media print{.sc.gw{max-height:none}.tabs,.noprint{display:none!important}body{background:#fff;color:#000}@page{size:A4 landscape;margin:10mm}}
+</style></head><body><div class="w">
+<h1>Daily Cash Reconciliation &mdash; <span id="h1y"></span></h1>
+<div class="c noprint" style="padding:8px 12px;display:flex;gap:12px;align-items:end;flex-wrap:wrap"><div><label>YEAR</label><select id="ysel" style="width:95px" onchange="setY(+this.value)"></select></div><b id="who"></b><button class="b s" onclick="askSwitch()">Switch user</button><button class="b r" onclick="signOut()">Sign out</button></div>
+<select id="al_u" hidden></select>
+<div id="dm2" class="hide"><div id="dbox"></div></div><button id="ctx" class="b hide">Details</button>
+<div class="tabs noprint" id="tabs"></div>
+
+<div id="v1"><div class="c"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+<button class="b s" onclick="mv(-1)">&#9664;</button><select id="cm" style="width:170px" onchange="cm=+this.value;cal()"></select><button class="b s" onclick="mv(1)">&#9654;</button><span class="sub">Click a day to open or add it. Choose any year (2020 to 2040) at the top.</span></div>
+<div class="cal" id="cal"></div></div><div class="c"><div class="sm" id="csum"></div></div></div>
+
+<div id="v2" class="hide"><div class="c"><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+<div><label>DATE</label><input id="i_d" type="date" min="2020-01-01" max="2040-12-31" onchange="lk()"></div>
+<div><label>CASHIER NAME</label><select id="i_cs" onchange="lk(1)"></select></div>
+</div><div class="sub" id="pvn">Choose a date.</div><span class="msg" id="msg0"></span></div>
+<div class="c" id="xw"><div id="xh" class="xwr lkd"></div>
+<div style="margin-top:12px"><button class="b" onclick="saveNow()" title="Ctrl+S">Save changes (Ctrl+S)</button><button class="b s" onclick="newDay()">Clear</button><button class="b r hide" id="del" onclick="delE()">Delete this day</button><button class="b s" onclick="tab(1)">Back to calendar</button> <button class="b s" onclick="askSwitch()">Switch user</button><button class="b r" onclick="signOut()">Sign out</button> <b id="sumbar"></b><span class="msg" id="msg"></span></div>
+<div class="sub">Formulas: type = then click or drag cells, e.g. =B4+E5, =SUM(J4:J9), =IF(G20<0,"short","ok"). Enter moves down and arrow keys move around. Right-click an amount and choose Details. The carried forward prev is picked from this cashier's previous day and cannot be changed.</div></div></div>
+
+<div id="v3" class="hide"><div class="c"><h2>Import your daily excess sheets</h2>
+<div class="sub">Choose your Excel file (.xlsx). Every day tab (1ST JULY, 2ND JULY ...) is read. Importing a date that already exists updates it, so you can re-import later.</div>
+<div class="g" style="max-width:760px"><div><label>EXCEL FILE</label><input type="file" id="fi" accept=".xlsx,.xls,.json" onchange="pick(this.files[0])"></div><div><label>YEAR OF THESE SHEETS</label><select id="dy" onchange="pv()"></select></div><div><label>MONTH FOR TABS WITHOUT A MONTH NAME</label><select id="dm" onchange="pv()"></select></div><div><label>CARRIED FORWARD PREV</label><select id="pmode" onchange="rv()"><option value="y">Yesterday's C.F (auto)</option><option value="s">Value typed in the sheet</option></select></div></div>
+<div class="sc" style="margin-top:10px"><table id="imt"></table></div>
+<div style="margin-top:10px" class="hide" id="ib"><button class="b" onclick="commit()">Import ticked days</button><span class="msg" id="imsg"></span></div></div>
+<div class="c"><h2>Backup</h2><div class="sub">Data is saved in the server database. Download a backup now and then; restore it by choosing the .json file above.</div><button class="b s" onclick="bk()">Download backup (.json)</button></div></div>
+
+<div id="v4" class="hide"><div class="c"><div class="g" style="max-width:300px"><div><label>MONTH</label><select id="rm" onchange="rm=+this.value;rep()"></select></div></div>
+<div class="noprint" style="margin-top:10px"><button class="b" onclick="pdf()">Download PDF</button><button class="b s" onclick="window.print()">Print</button><span class="msg" id="pm"></span></div></div>
+<div class="c"><h2 id="mh"></h2><div class="sm" id="kp" style="margin-bottom:10px"></div><div class="sc"><table id="mt"></table></div></div>
+<div class="c"><h2>Year 2026</h2><div class="sc"><table id="yt"></table></div>
+<div class="sub">Current cash = carried forward total + payments &minus; carried forward prev. Physical = M-Pesa + tran (0.55%) + Pesapal + current cash + expenses. Variance = physical &minus; system.</div></div></div>
+
+<div id="v5" class="hide"><div class="c"><div class="g" style="max-width:300px"><div><label>MONTH</label><select id="r2m" onchange="r2()"></select></div></div>
+<div class="noprint" style="margin-top:10px"><button class="b" onclick="pdf2()">Download PDF</button><button class="b s" onclick="window.print()">Print</button><span class="msg" id="pm2"></span></div></div>
+<div class="c"><h2 id="r2h"></h2><div class="sc"><table id="r2a" style="max-width:520px"></table></div></div>
+<div class="c"><h2 id="r2h2"></h2><div class="sc"><table id="r2b"></table></div>
+<div class="sub">Supplier payments are split by Bank / M-Pesa / Cash and out of stock medicines by Back shelves / Out of stock / Front. Lines marked Not set have no method or place chosen yet.</div></div><div id="r2x"></div></div>
+<div id="v6" class="hide"><div class="c"><h2>Users and passwords</h2><div class="sub">Admins see and edit everything. Cashiers can only use the Calendar and their own Daily sheet. Leave the password box empty to keep the current password.</div><div class="sc"><table class="ut" id="ut"></table></div></div>
+<div class="c"><h2>Employee registration</h2><div class="sub">Register employees here. They appear in the Daily sheet for salary, advance, receipt due and employee expense lines. <button class="b s" onclick="hv('emp')">Add names found in saved days</button><span class="msg" id="pmh_emp"></span></div><div class="sc"><table class="ut" id="pe_emp"></table></div></div>
+<div class="c"><h2>Supplier registration</h2><div class="sub">Register suppliers here. They appear in the Daily sheet on supplier payment lines and group the supplier report. <button class="b s" onclick="hv('sup')">Add names found in saved days</button><span class="msg" id="pmh_sup"></span></div><div class="sc"><table class="ut" id="pe_sup"></table></div></div>
+<div class="c"><h2>Customer registration</h2><div class="sub">Register customers here. They appear in the Daily sheet for customer receipt due lines.</div><div class="sc"><table class="ut" id="pe_cus"></table></div></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hyperformula@2.7.1/dist/hyperformula.full.min.js"></script>
+<script>
+let Y=Math.min(2040,Math.max(2020,new Date().getFullYear()));const KEY='cashrec2026',TR=11/2000,MN=['January','February','March','April','May','June','July','August','September','October','November','December'],
+NF=[['n50','50S'],['n100','100S'],['n200','200S'],['n500','500S'],['coins','COINS'],['thou','THOUSANDS']];
+const $=id=>document.getElementById(id),num=v=>+v||0,sum=a=>(a||[]).reduce((s,x)=>s+num(x.a),0),esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const BOOT=__BOOT__;
+let D=BOOT.days;
+let A=null;
+let US=BOOT.users;
+let Q=Promise.resolve(),LAST=JSON.parse(JSON.stringify(D));
+const send=(url,body)=>{Q=Q.then(async()=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-App':'1'},body});if(!r.ok)throw new Error((await r.text())||'The server refused (code '+r.status+'). Restart it with the newest server.ts.')}).catch(e=>{alert('NOT saved. '+e.message);location.reload()})};
+const sv=()=>{const c={};new Set([...Object.keys(D),...Object.keys(LAST)]).forEach(d=>{if(JSON.stringify(D[d])!==JSON.stringify(LAST[d]))c[d]=D[d]||null});if(Object.keys(c).length){LAST=JSON.parse(JSON.stringify(D));send('/api/days',JSON.stringify(c))}};
+const svu=()=>{if(!ME||ME.role!='admin')return;send('/api/users',JSON.stringify(US));US.forEach(u=>delete u.pw)};
+const usr=id=>US.find(u=>u.id==id),un=id=>{const u=usr(id);return u?u.name:'?'},cashiers=()=>US.filter(u=>u.role=='cashier'),admins=()=>US.filter(u=>u.role=='admin');
+const nextCs=c=>{const a=cashiers().map(u=>u.id),i=a.indexOf(c);return a.length?a[(i+1)%a.length]:0};
+const nmOpts=c=>cashiers().map(u=>'<option value="'+u.id+'"'+(u.id==c?' selected':'')+'>'+esc(u.name)+'</option>').join('');
+let PE=BOOT.people;
+const svp=()=>send('/api/people',JSON.stringify(PE));
+const pOpts=(list,p)=>'<option value="">- select -</option>'+list.map(x=>'<option value="'+x.id+'"'+(x.id==p?' selected':'')+'>'+esc(x.name)+'</option>').join('');
+const REF=['sup','erc','crc'],plist=(k,t)=>t=='sup'?PE.sup:t=='crc'?PE.cus:(['sal','adv','erc'].includes(t)?PE.emp:null);
+const mname=(l,list)=>{const s=String(l||'').toLowerCase();return list.find(x=>x.name.length>2&&s.includes(x.name.toLowerCase()))};
+const EC=[['off','Office expenses'],['lun','Lunch'],['exd','Expired medicine'],['emx','Employee expenses'],['dkt','Daktari expenses']],ecO=c=>'<option value="">- category -</option>'+EC.map(o=>'<option value="'+o[0]+'"'+(o[0]==c?' selected':'')+'>'+o[1]+'</option>').join('');
+function eguess(l){const s=String(l||'').toLowerCase();if(/daktari/.test(s))return'dkt';if(/lunch/.test(s))return'lun';if(/exp(?!ens)|xpie|xperi/.test(s))return'exd';if(mname(l,PE.emp))return'emx';if(/office|paper|\bpens?\b|repair|holder|cooler|dispenser|light|security|maji|chai|water|key/.test(s))return'off';return''}
+const pf=v=>{const s=Math.abs(v).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});return v<-0.004?'('+s+')':Math.abs(v)<0.005?'-':s};
+const fm=v=>v<-0.004?'<span class="neg">'+pf(v)+'</span>':pf(v);
+const bd=s=>'<span class="st '+s+'">'+s+'</span>';
+function calc(r){const cf=NF.reduce((s,f)=>s+num(r[f[0]]),0),pay=sum(r.pay),exp=sum(r.exp),cash=cf+pay-num(r.prev),tr=num(r.mpesa)*TR,phys=num(r.mpesa)+tr+num(r.pesapal)+cash+exp,v=phys-num(r.system);return{cf,pay,exp,cash,tr,phys,v,s:v>0.005?'EXCESS':v<-0.005?'SHORT':'OK'}}
+const tot=rs=>{const t={pv:0,cf:0,exp:0,pay:0,cash:0,m:0,tr:0,p:0,phys:0,sys:0,v:0};rs.forEach(r=>{const c=calc(r);t.pv+=num(r.prev);t.cf+=c.cf;t.exp+=c.exp;t.pay+=c.pay;t.cash+=c.cash;t.m+=num(r.mpesa);t.tr+=c.tr;t.p+=num(r.pesapal);t.phys+=c.phys;t.sys+=num(r.system);t.v+=c.v});return t};
+const stt=v=>v>0.005?'EXCESS':v<-0.005?'SHORT':'OK';
+const dmo=(y,m)=>Object.keys(D).filter(d=>d.startsWith(Y+'-'+String(m).padStart(2,'0'))).sort().map(d=>D[d]);
+const fd=d=>{const[y,m,x]=d.split('-');return x+' '+MN[m-1].slice(0,3)+' '+y};
+
+/* tabs */
+const TB=['Calendar','Daily sheet','Import','Report','Report 2','Users'];
+$('tabs').innerHTML=TB.map((t,i)=>'<button id="t'+(i+1)+'" class="'+(i>1?'hide':'')+'" onclick="tab('+(i+1)+')">'+t+'</button>').join('');
+function tab(k){if(k>2&&k<7&&!A)k=1;curTab=k;for(let i=1;i<=7;i++){$('v'+i).classList.toggle('hide',i!=k);$('t'+i).classList.toggle('on',i==k)}if(k==1)cal();if(k==4)rep();if(k==3)$('dm').value=dm0;if(k==5)r2();if(k==6)usersUI()}
+/* calendar */
+let cm=new Date().getFullYear()==Y?new Date().getMonth()+1:7,rm=cm,dm0=7;
+['cm','rm','dm'].forEach(id=>$(id).innerHTML=MN.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join(''));
+function mv(n){cm+=n;if(cm<1){if(Y>2020){setY(Y-1,1);cm=12}else cm=1}else if(cm>12){if(Y<2040){setY(Y+1,1);cm=1}else cm=12}cal()}
+let curTab=1;
+function setY(v,q){Y=v;$('ysel').value=v;$('h1y').textContent=Y;document.title='Daily Cash Reconciliation '+Y;const h=$('yt').closest('.c').querySelector('h2');if(h)h.textContent='Year '+Y;if(!q){if(curTab==1)cal();if(curTab==4)rep();if(curTab==5)r2()}}
+function cal(){$('cm').value=cm;const f=new Date(Y,cm-1,1),off=(f.getDay()+6)%7,n=new Date(Y,cm,0).getDate();
+let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="h">'+x+'</div>').join('')+'<div class="dy e"></div>'.repeat(off);
+for(let i=1;i<=n;i++){const d=Y+'-'+String(cm).padStart(2,'0')+'-'+String(i).padStart(2,'0'),r=D[d],c=r&&calc(r),sun=new Date(Y,cm-1,i).getDay()==0;
+h+='<div class="dy '+(sun?'sun ':'')+(c?c.s:'')+'" onclick="openDay(\''+d+'\')"><b>'+i+'</b>'+(c?'<span>'+(c.s=='OK'?'OK':(c.v>0?'+':'')+Math.round(c.v).toLocaleString('en'))+'</span><small>'+esc(un(r.cs||0))+'</small>':'')+'</div>'}
+$('cal').innerHTML=h;const rs=dmo(Y,cm),t=tot(rs);
+$('csum').innerHTML=[['DAYS ENTERED',rs.length],['TOTAL SYSTEM',pf(t.sys)],['NET VARIANCE',pf(t.v)],['EXCESS / SHORT DAYS',rs.filter(r=>calc(r).s=='EXCESS').length+' / '+rs.filter(r=>calc(r).s=='SHORT').length]].map(k=>'<div><small>'+k[0]+'</small><p>'+k[1]+'</p></div>').join('')}
+function openDay(d){tab(2);$('i_d').value=d;lk()}
+/* day entry - Excel sheet */
+let E=null,U=false,PL=false,R2A=[],R2B=[];
+const PC=[['sal','Employee salary'],['adv','Employee advance salary'],['sup','Supplier payment'],['oos','Out of stock medicines'],['erc','Employee receipt due'],['crc','Customer receipt due'],['mgr','Paid to manager (receipt)'],['mpd','M-Pesa deposit to manager'],['oth','Other']],
+PCS=['Salary','Advance','Supplier','Out of stock','Emp receipt','Cust receipt','Paid to manager','M-Pesa dep.','Other'],
+SM={sup:[['bank','Bank'],['mpesa','M-Pesa'],['cash','Cash']],oos:[['back','Back shelves'],['out','Out of stock'],['front','Front']]};
+const subO=(t,m)=>SM[t]?'<option value="">- select -</option>'+SM[t].map(o=>'<option value="'+o[0]+'"'+(o[0]==m?' selected':'')+'>'+o[1]+'</option>').join(''):'<option value="">-</option>';
+const typO=t=>'<option value="">- type -</option>'+PC.map(c=>'<option value="'+c[0]+'"'+(c[0]==t?' selected':'')+'>'+c[1]+'</option>').join('');
+function guess(l){const s=String(l||'').toLowerCase(),r=t=>({t,m:''});
+if(/advance/.test(s))return r('adv');if(/salary/.test(s))return r('sal');
+if(/m\.?\s*pesa\s*d[a-z]*p/.test(s))return r('mpd');
+if(/(paid|payed)\s*to\s*doc|through doc|paid koesh|^doc\b/.test(s))return r('mgr');
+if(/receipt|pending/.test(s))return r(/\bcus|customer|pending|collect|huka|mhindi|nyabuto|najeeb|sheik|posted|paid receipt|receipt paid/.test(s)?'crc':'erc');
+if(/suppli|s7upplier/.test(s))return r('sup');if(/\bo[\/.]s\b/.test(s))return r('oos');return r('oth')}
+function mig(){let ch=0;Object.values(D).forEach(r=>{(r.pay||[]).forEach(x=>{if(!x.t){Object.assign(x,guess(x.l));ch=1}});(r.exp||[]).forEach(x=>{if(x.c===undefined){x.c=eguess(x.l);ch=1}})});if(ch)sv()}
+function blank(d){return{d,cs:(cashiers()[0]||{id:0}).id,n50:0,n100:0,n200:0,n500:0,coins:0,thou:0,prev:0,mpesa:0,pesapal:0,system:0,exp:[],pay:[]}}
+function ev(v){v=String(v==null?'':v).replace(/^\s*=?/,'').replace(/,/g,'');if(!v.trim()||!/^[\d+\-*/().\s]+$/.test(v))return 0;try{const n=Function('"use strict";return ('+v+')')();return isFinite(n)?n:0}catch(e){return 0}}
+const fv=k=>E.f&&E.f[k]!=null?E.f[k]:(E[k]||'');
+const auth=()=>!!A||(!!E&&!!ME&&E.cs==ME.id);
+function lk(keep){loadDay(keep)}
+function loadDay(keep){const d=$('i_d').value;$('del').classList.add('hide');if(!d||+d.slice(0,4)<2020||+d.slice(0,4)>2040){E=null;$('xh').innerHTML='';return}if(+d.slice(0,4)!=Y)setY(+d.slice(0,4),1);
+const r=D[d];E=r?JSON.parse(JSON.stringify(r)):blank(d);if(r&&!keep)$('i_cs').value=E.cs||0;if(!r&&ME&&!A)$('i_cs').value=ME.id;E.cs=+$('i_cs').value;if(!r)E.ap=1;
+const last=lastBefore(d,E.cs);PL=!!last&&!A;if(E.ap&&last)E.prev=calc(last).cf;
+U=auth();$('i_cs').disabled=!A;
+$('pvn').textContent=(U?'':'View only: this is '+un(E.cs)+"'s sheet. ")+(last?'Previous day ('+fd(last.d)+') closed with C.F total '+pf(calc(last).cf)+(A?'. As admin you may change the C.F prev.':', picked automatically and locked.'):'First day for '+un(E.cs)+': type the opening carried forward prev.');
+sheet();upd();setLock();$('del').classList.toggle('hide',!r||!A);snap=JSON.stringify(E)}
+function setLock(){$('xh').classList.toggle('lkd',!U)}
+const COL='ABCDEFGHIJKLM',W=[59,56,56,227,56,148,57,60,58,63,58,58,58];let B={},G={};
+const place=a=>{const o=[];a.forEach(x=>{let i=x.i??o.length;while(o[i])i++;o[i]=x});for(let i=0;i<o.length;i++)o[i]=o[i]||{l:'',a:''};return o};
+let F={},V={};
+const show=c=>{let v=V[c];const raw=String(B[c].get()??'');if(raw[0]!='=')return raw;if(v&&typeof v=='object')return v.value;return typeof v=='number'?String(Math.round(v*1e6)/1e6):String(v??'')};
+function compute(){const data=Array.from({length:500},()=>Array(26).fill(null)),put=(c,v)=>{data[+c.slice(1)-1][COL.indexOf(c[0])]=v};
+for(const c in F)put(c,F[c]);for(const c in B){let v=String(B[c].get()??'');if(B[c].n&&v[0]!='=')v=v.trim()?String(ev(v)):'';if(v)put(c,v)}
+const hf=HyperFormula.buildFromArray(data,{licenseKey:'gpl-v3'});V={};for(const c in{...B,...F}){V[c]=hf.getCellValue({sheet:0,col:COL.indexOf(c[0]),row:+c.slice(1)-1})}hf.destroy();
+for(const c in B)if(B[c].n&&String(B[c].get()??'')[0]=='=')B[c].n(num(V[c]))}
+function sheet(){['pay','exp'].forEach(k=>(E[k]||[]).forEach(x=>{let t=String(x.l||'').toUpperCase();if(t=='PAID TO DOC')t='PAID TO DR IBRAHIM';if(t=='MPESA DEPOSIT')t='MPESA DEPOSIT TO DR IBRAHIM';if(x.t=='adv')t=t.replace(/ ADVANCE$/,' ADVANCE SALARY');x.l=t}));E.x=E.x||{};E.f=E.f||{};E.exp=place(E.exp);E.pay=place(E.pay);
+while(E.exp.length<15)E.exp.push({l:'',a:''});while(E.pay.length<26)E.pay.push({l:'',a:''});
+B={};const C={},box=(c,o)=>C[c]=o,txt=(c,t,cl)=>box(c,{t,cl:'bx '+(cl||'h')}),
+inp=(c,get,set,o)=>{B[c]={get,set,...o};box(c,{inp:1,cl:'bx'})},out=(c,id)=>box(c,{id,cl:'bx r'});
+const key=(c,k)=>inp(c,()=>k=='prev'&&PL?(E.prev||''):(E.f[k]??(E[k]||'')),v=>{E.f[k]=v;E[k]=ev(v);if(k=='prev')E.ap=0},{n:v=>E[k]=v,ro:k=='prev'&&PL});
+const list=(k,c1,c2)=>E[k].forEach((x,i)=>{const r=i+4;inp(c1+r,()=>x.l,v=>dl(k,i,v));inp(c2+r,()=>x.f??(x.a||''),v=>{const au=k=='pay'&&x.t&&x.l&&bare(x.l)==bare(lab(k,x));x.f=v;x.a=ev(v);if(au)x.l=lab(k,x)},{n:a=>x.a=a,k,i})});
+const n1=E.exp.length,t1=4+n1,n2=E.pay.length,t2=4+n2;
+txt('A2','EXPENSES');txt('B2','');txt('A3','');txt('B3','AMOUNT');list('exp','A','B');txt('A'+t1,'TOTAL');out('B'+t1,'exp');
+[['mpesa','MPESA'],['pesapal','PESAPAL'],['system','SYSTEM']].forEach(([k,t],i)=>{txt('A'+(t1+2+i),t);key('B'+(t1+2+i),k)});
+txt('D2','PAYMENTS');txt('E2','');txt('D3','');txt('E3','AMOUNT');list('pay','D','E');txt('D'+t2,'TOTAL');out('E'+t2,'pay');
+txt('F2','CARRIED FORWARD');txt('G2','AMOUNT');
+[...NF.map(f=>[f[1],f[0]]),['TOTALS CF',0,'cf'],['PAYMENTS',0,'pay2'],['CARRIED FORWARD PREV','prev'],['CURRENT CASH',0,'cash'],['mpesa','mpesa'],['tran',0,'tr'],['pesapal','pesapal'],['CURRENT CASH',0,'cash2'],['expenses',0,'exp2'],['physical',0,'phys'],['system','system'],['variance',0,'v']].forEach(([t,k,id],i)=>{txt('F'+(i+3),t);k?key('G'+(i+3),k):out('G'+(i+3),id)});
+box('H20',{id:'st',cl:'bx h'});
+const rows=Math.max(40,E.n||0,t2+2,t1+4);$('xh').style.setProperty('--n',rows+1);F={['B'+t1]:'=SUM(B4:B'+(t1-1)+')',['E'+t2]:'=SUM(E4:E'+(t2-1)+')',G9:'=SUM(G3:G8)',G10:'=E'+t2,G12:'=G9+G10-G11',G14:'=G13*'+TR,G16:'=G12',G17:'=B'+t1,G18:'=G13+G14+G15+G16+G17',G20:'=G18-G19'};let h='<div class="sc gw"><table class="gr"><colgroup><col style="width:30px">'+W.map(w=>'<col style="width:'+w+'px">').join('')+'</colgroup><tr><th></th>'+[...COL].map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+for(let r=1;r<=rows;r++){h+='<tr><th>'+r+'</th>';for(const L of COL){const c=L+r;let o=C[c];if(!o){inp(c,()=>E.x[c]||'',v=>{if(v)E.x[c]=v;else delete E.x[c]});o={inp:1,cl:''}}
+h+='<td class="'+o.cl+'"'+(o.id?' data-c="'+c+'" id="x_'+o.id+'"':'')+'>'+(o.inp?'<input data-c="'+c+'" autocomplete="off" class="'+(B[c].n?'n':'')+'"'+(B[c].ro?' readonly':'')+' value="">':esc(o.t||''))+'</td>'}h+='</tr>'}
+$('xh').innerHTML=h+'</table></div><button class="b s" onclick="more(\'pay\')">+ 10 payment rows</button><button class="b s" onclick="more(\'exp\')">+ 5 expense rows</button>';
+G={};$('xh').querySelectorAll('td[data-c]').forEach(e=>G[e.dataset.c]=e)}
+function dl(k,i,v){v=v.toUpperCase();const x=E[k][i];x.l=v;if(!v.trim())return;
+if(k=='pay'&&!x.u){const g=guess(v);x.t=g.t=='oth'?'':g.t;x.m='';const pl=plist('pay',x.t),m=pl&&mname(v,pl);if(!x.pu)x.p=m?m.id:''}
+if(k=='exp'&&!x.u){x.c=eguess(v);const m=x.c=='emx'&&mname(v,PE.emp);if(!x.pu)x.p=m?m.id:''}}
+function more(k){const n=k=='pay'?10:5;for(let i=0;i<n;i++)E[k].push({l:'',a:''});sheet();upd()}
+function upd(){if(!E)return;
+compute();
+const c=calc(E),vals={cf:c.cf,pay2:c.pay,pay:c.pay,exp:c.exp,exp2:c.exp,cash:c.cash,cash2:c.cash,tr:c.tr,phys:c.phys,v:c.v};
+for(const id in vals){const e=$('x_'+id);if(e){e.dataset.n=vals[id];e.innerHTML=id=='v'?fm(c.v):pf(vals[id])}}const st=$('x_st');if(st)st.innerHTML=bd(c.s)
+$('xh').querySelectorAll('input[data-c]').forEach(e=>{if(e!==document.activeElement)e.value=show(e.dataset.c)})}
+/* grid keys, paste, details */
+const el=c=>$('xh').querySelector('input[data-c="'+c+'"]');
+function go(c,dr,dc){let col=COL.indexOf(c[0]),r=+c.slice(1);for(let n=0;n<500;n++){col+=dc;r+=dr;if(col<0||col>12||r<1||r>500)return;const e=el(COL[col]+r);if(e){e.focus();return}}}
+let was='';
+$('xh').addEventListener('focusin',ev_=>{const e=ev_.target,c=e.dataset.c;if(!c)return;e.value=String(B[c].get()??'');was=e.value;e.select()});
+$('xh').addEventListener('focusout',e=>{const c=e.target.dataset.c;if(c)e.target.value=show(c)});
+$('xh').addEventListener('input',e=>{const c=e.target.dataset.c;if(!c||!U)return;B[c].set(e.target.value);upd()});
+$('xh').addEventListener('keydown',e=>{const t=e.target,c=t.dataset.c;if(!c)return;const all=t.selectionStart==0&&t.selectionEnd==t.value.length;
+if(e.key=='Enter'){e.preventDefault();const b=B[c];if(b.k&&!e.shiftKey&&U&&t.value!==was&&num(E[b.k][b.i].a)){was=t.value;details(b.k,b.i,c)}else go(c,e.shiftKey?-1:1,0)}
+else if(e.key=='ArrowDown'){e.preventDefault();go(c,1,0)}else if(e.key=='ArrowUp'){e.preventDefault();go(c,-1,0)}
+else if(e.key=='ArrowLeft'&&(all||!t.selectionEnd)){e.preventDefault();go(c,0,-1)}else if(e.key=='ArrowRight'&&(all||t.selectionStart==t.value.length)){e.preventDefault();go(c,0,1)}});
+$('xh').addEventListener('paste',e=>{const c=e.target.dataset.c,t=e.clipboardData.getData('text').replace(/\r?\n$/,'');if(!c||!U||!/[\t\n]/.test(t))return;e.preventDefault();
+t.split(/\r?\n/).forEach((line,i)=>line.split('\t').forEach((v,j)=>{const a=(COL[COL.indexOf(c[0])+j]||'?')+(+c.slice(1)+i),b=B[a];if(b&&!b.ro){b.set(v.trim());const n=el(a);if(n===document.activeElement)n.value=v.trim()}}));upd()});
+$('xh').addEventListener('contextmenu',e=>{const c=e.target.dataset.c,b=c&&B[c];if(!b||!b.k)return;e.preventDefault();const m=$('ctx');m.style.left=Math.min(e.clientX,innerWidth-100)+'px';m.style.top=e.clientY+'px';m.classList.remove('hide');m.onclick=()=>details(b.k,b.i,c)});
+document.addEventListener('click',e=>{if(e.target.id!='ctx')$('ctx').classList.add('hide')});
+/* description written from the popup choices */
+/* several receipts: count the + parts of the amount, or the reference numbers */
+const nrec=x=>{const f=String(x.f||'').trim();return Math.max(/^=\s*[\d.,]+(\s*\+\s*[\d.,]+)+$/.test(f)?f.split('+').length:1,String(x.r||'').split('/').filter(v=>v.trim()).length)};
+const bare=t=>String(t||'').replace(/ \(\d+\)$/,'').replace(/RECEIPTS$/,'RECEIPT');
+function lab(k,x){let t=rawLab(k,x).toUpperCase();const n=nrec(x);if(k=='pay'&&REF.includes(x.t)&&n>1)t=t.replace(/RECEIPT$/,'RECEIPTS')+' ('+n+')';return t}
+function rawLab(k,x){const l=k=='pay'?plist('pay',x.t):PE.emp,m=l&&l.find(n=>n.id==x.p),n=m?m.name:'';
+if(k=='exp')return x.c=='off'?(x.n||'Office expense'):x.c=='lun'?'Lunch':x.c=='exd'?(x.n?'Expired - '+x.n:'Expired medicine'):x.c=='emx'?(n?n+' expense':'Employee expense'):x.c=='dkt'?(x.m?x.m+' ya daktari':'Daktari expense'):'';
+return({sup:n?'Supplier '+n:'Supplier payment',erc:n?n+' due receipt':'Employee due receipt',crc:n?'Customer '+n+' due receipt':'Customer due receipt',adv:n?n+' advance salary':'Employee advance salary',sal:n?n+' salary':'Employee salary',mgr:'Paid to Dr Ibrahim',mpd:'Mpesa deposit to Dr Ibrahim',oos:'Out of stock medicines'})[x.t]||''}
+function details(k,i,c){const x=E[k][i],dis=U?'':' disabled';
+let auto=U&&(!String(x.l||'').trim()||bare(x.l)==bare(lab(k,x)));const fill=()=>{const t=lab(k,x);if(auto&&(t||x.l)){x.l=t;upd()}};
+const sel=(id,l,o,on)=>'<label>'+l+'</label><select id="'+id+'"'+(on&&U?'':' disabled')+'>'+o+'</select>',ref=on=>'<label>'+(k=='pay'?'REF ID / RECEIPT NO':'RECEIPT NO')+'</label><input id="dr" value="'+esc(x.r||'')+'"'+(on&&U?'':' disabled')+'>';
+const draw=f=>{const pl=k=='pay'?plist('pay',x.t):(x.c=='emx'?PE.emp:null);
+$('dbox').innerHTML='<h2>Details: '+esc(x.l||c)+' ('+pf(num(x.a))+')</h2>'+(k=='pay'?sel('dt','TYPE',typO(x.t),1)+sel('ds','METHOD / PLACE',subO(x.t,x.m),SM[x.t])+sel('dp','NAME',pOpts(pl||[],x.p),pl)+ref(REF.includes(x.t)):sel('dt','CATEGORY',ecO(x.c),1)+(x.c=='off'||x.c=='exd'?'<label>'+(x.c=='off'?'DESCRIPTION':'MEDICINE NAME')+'</label><input id="dn" autocomplete="off" value="'+esc(x.n||'')+'"'+dis+'>':'')+(x.c=='exd'?ref(1):'')+(x.c=='emx'?sel('dp','EMPLOYEE',pOpts(PE.emp,x.p),1):'')+(x.c=='dkt'?sel('dk','MAJI OR LUNCH','<option value="">- choose -</option>'+['Maji','Lunch'].map(v=>'<option'+(x.m==v?' selected':'')+'>'+v+'</option>').join(''),1):''))+'<p><button class="b" id="dok">Done</button></p><div class="sub">Enter goes to the next box, filled or not. Esc closes.</div>';
+$('dt').onchange=e=>{x[k=='pay'?'t':'c']=e.target.value;x.u=1;x.m='';if(k=='exp')x.n='';const l=k=='pay'?plist('pay',x.t):(x.c=='emx'?PE.emp:null),m=l&&mname(x.l,l);if(!x.pu)x.p=m?m.id:'';fill();draw('dt')};
+if($('ds'))$('ds').onchange=e=>x.m=e.target.value;const dp=$('dp');if(dp)dp.onchange=e=>{x.p=e.target.value;x.pu=1;fill()};const dr=$('dr');if(dr){dr.placeholder='Several receipts: 101/102';dr.oninput=e=>{x.r=e.target.value;fill()};
+dr.onchange=()=>{if(k=='pay'&&nrec(x)>1){dr.value=x.r=dr.value.split(/[\s,;+\/]+/).filter(Boolean).join('/');fill()}}}
+if($('dn'))$('dn').oninput=e=>{x.n=e.target.value;auto=U;if(x.n)fill()};if($('dk'))$('dk').onchange=e=>{x.m=e.target.value;auto=U;fill()};
+/* type the first letters of a name to filter the list */
+if(dp&&!dp.disabled&&pl){const q=document.createElement('input');q.placeholder='Type first letters of the name';q.autocomplete='off';dp.before(q);
+q.onkeydown=e=>{if(e.key!='ArrowDown'&&e.key!='ArrowUp')return;e.preventDefault();const o=[...dp.options].slice(1);if(!o.length)return;let n=o.findIndex(a=>a.value==x.p)+(e.key=='ArrowDown'?1:-1);n=n<0?(e.key=='ArrowDown'?0:o.length-1):n%o.length;dp.value=x.p=o[n].value;x.pu=1;q.value=o[n].text;fill()};
+q.oninput=e=>{const v=q.value.trim().toLowerCase(),hit=pl.filter(p=>!v||p.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(v))||p.name.toLowerCase().startsWith(v));
+if(v){x.p=hit.length?hit[0].id:'';x.pu=1}dp.innerHTML=pOpts(hit,x.p);fill();
+if(v.length>=2&&hit.length==1&&!String(e.inputType).startsWith('delete')){const n=hit[0].name,at=q.value.length;q.value=n;q.setSelectionRange(n.toLowerCase().startsWith(v)?at:0,n.length)}};if(f=='dp')f=q}$('dok').onclick=close;(typeof f=='string'?$(f)||$('dt'):f).focus()};
+const close=()=>{if(lab(k,x))fill();$('dm2').classList.add('hide');go(c,1,0)};
+$('dm2').onkeydown=e=>{if(e.key=='Escape'){close();return}if(e.key!='Enter')return;e.preventDefault();const a=[...$('dbox').querySelectorAll('select,input,button')].filter(n=>!n.disabled),n=a.indexOf(e.target);if(e.target.id=='dok'||n<0)close();else a[n+1].focus()};
+$('dm2').classList.remove('hide');draw(U?'dt':'dok')}
+/* click or drag cells while typing a formula */
+let PK=null;
+const put=(t,a,b,ref)=>{t.value=t.value.slice(0,a)+ref+t.value.slice(b);t.setSelectionRange(a+ref.length,a+ref.length);B[t.dataset.c].set(t.value);upd()};
+$('xh').addEventListener('mousedown',e=>{const t=document.activeElement,c=e.target.dataset.c;if(e.button||!c||!U||!t.dataset||!t.dataset.c||e.target===t||t.value[0]!='=')return;
+let a=t.selectionStart,b=t.selectionEnd;if(PK&&PK.t===t&&PK.end==a&&(e.ctrlKey||e.metaKey)){put(t,a,a,',');a++;b=a}else if(PK&&PK.t===t&&PK.end==a)a=PK.a;else if(!/[=+\-*\/^(,:;<>&]\s*$/.test(t.value.slice(0,a)))return;
+e.preventDefault();put(t,a,b,c);PK={t,a,end:a+c.length,from:c,drag:1}});
+$('xh').addEventListener('mouseover',e=>{const c=e.target.dataset.c;if(!PK||!PK.drag||!c)return;const ref=c==PK.from?c:PK.from+':'+c;put(PK.t,PK.a,PK.end,ref);PK.end=PK.a+ref.length});
+document.addEventListener('mouseup',()=>{if(PK)PK.drag=0});
+$('xh').addEventListener('keypress',()=>PK=null);
+/* highlight: referenced cells while typing a formula, or a dragged / Ctrl+clicked selection with its sum */
+let SEL=new Set(),base=new Set(),anchor=null;
+const range=(a,b)=>{const o=[],c=[a,b].map(x=>COL.indexOf(x[0])).sort((p,q)=>p-q),r=[a,b].map(x=>+x.slice(1)).sort((p,q)=>p-q);for(let i=c[0];i<=c[1];i++)for(let j=r[0];j<=r[1];j++)o.push(COL[i]+j);return o};
+function paint(){const t=document.activeElement,v=t&&t.dataset&&t.dataset.c?t.value:'';let cells=SEL;
+if(v[0]=='='){cells=new Set();for(const m of v.toUpperCase().matchAll(/\b([A-M]\d+)(?::([A-M]\d+))?\b/g))range(m[1],m[2]||m[1]).forEach(c=>cells.add(c))}
+$('xh').querySelectorAll('td.sel').forEach(x=>x.classList.remove('sel'));cells.forEach(c=>{const e=el(c);if(e)e.parentNode.classList.add('sel')});
+let s=0,n=0;cells.forEach(c=>{const e=el(c);if(!e)return;const x=String(V[c]??(B[c]?B[c].get():'')).replace(/,/g,'').trim();if(x&&isFinite(x)){s+=+x;n++}});
+$('sumbar').textContent=n>1?'Sum: '+pf(s)+'  Count: '+n:''}
+$('xh').addEventListener('mousedown',e=>{const c=e.target.dataset.c;if(!c||e.button||e.defaultPrevented)return;
+if(e.ctrlKey||e.metaKey){const a=document.activeElement.dataset.c;if(!SEL.size&&a)SEL.add(a)}else SEL=new Set();
+base=new Set(SEL);anchor=c;SEL.add(c);setTimeout(paint)});
+$('xh').addEventListener('mouseover',e=>{const c=e.target.dataset.c;if(c&&anchor&&e.buttons==1){SEL=new Set([...base,...range(anchor,c)]);if(c!=anchor)getSelection().removeAllRanges()}paint()});
+document.addEventListener('mouseup',()=>anchor=null);
+['input','focusin'].forEach(n=>$('xh').addEventListener(n,()=>setTimeout(paint)));
+$('xh').addEventListener('keydown',e=>{const t=e.target,c=t.dataset.c;if(!c||e.key!='Enter'||t.value[0]!='='||!U)return;const open=t.value.split('(').length-t.value.split(')').length;if(open>0){t.value+=')'.repeat(open);B[c].set(t.value);upd()}},true);
+/* right-click an advance or receipt total to see each date */
+$('r2x').addEventListener('contextmenu',e=>{const td=e.target.closest('td[data-bd]');if(!td)return;e.preventDefault();
+const [k,i,j]=td.dataset.bd.split(',').map(Number),s=R2S[k],[title,col,rows]=s.bd[i][j],list=rows.slice().sort((p,q)=>p[0].localeCompare(q[0]));
+$('dbox').innerHTML='<h2>'+esc(s.b[i][0])+' - '+title+'</h2><div style="max-height:50vh;overflow:auto"><table style="width:100%"><tr><th>DATE</th><th>'+col+'</th><th>AMOUNT</th></tr>'+list.map(x=>'<tr><td>'+fd(x[0])+'</td><td>'+esc(x[1])+'</td><td>'+fm(num(x[2]))+'</td></tr>').join('')+'<tr class="t"><td>TOTAL</td><td></td><td>'+fm(s.b[i][j])+'</td></tr></table></div><p><button class="b" id="bdx">Close</button></p>';
+const off=()=>$('dm2').classList.add('hide');$('bdx').onclick=off;$('dm2').onkeydown=k=>{if(k.key=='Escape'){off()}};$('dm2').classList.remove('hide');$('bdx').focus()});
+/* sign in */
+let ME=null;
+/* saving, switching user, signing out */
+let snap='';
+const dirty=()=>!!E&&U&&JSON.stringify(E)!==snap;
+function saveNow(){const c=document.activeElement&&document.activeElement.dataset.c;saveE();if(E)snap=JSON.stringify(E);if(c&&el(c))el(c).focus()}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='s'){e.preventDefault();if(!$('v2').classList.contains('hide'))saveNow()}});
+addEventListener('beforeunload',e=>{if(dirty())e.preventDefault()});
+const keepOk=()=>{if(!dirty())return true;saveNow();return !dirty()};
+function signOut(){if(keepOk())logout()}
+function askSwitch(){if(!keepOk())return;
+$('dbox').innerHTML='<h2>Switch user</h2><label>USER</label><select id="su">'+US.filter(u=>u.id!=ME.id).map(u=>'<option>'+esc(u.name)+'</option>').join('')+'</select><label>PASSWORD</label><input id="sp" type="text" class="pw" autocomplete="off" spellcheck="false"><p><button class="b" id="sgo">Switch</button><button class="b s" id="sno">Cancel</button></p><span class="msg" id="smsg"></span>';
+const off=()=>{$('dm2').classList.add('hide')},go_=async()=>{await Q;const r=await fetch('/login',{method:'POST',body:new URLSearchParams({u:$('su').value,p:$('sp').value})}).catch(()=>null);
+if(r&&r.ok){snap=JSON.stringify(E);location.reload();return}$('sp').value='';$('sp').focus();flash(!r?'Server not reachable.':r.status==429?'Too many tries. Wait 5 minutes.':'Wrong password.','smsg')};
+$('sgo').onclick=go_;$('sno').onclick=off;$('dm2').onkeydown=e=>{if(e.key=='Escape')off();else if(e.key=='Enter'&&e.target.id=='sp'){e.preventDefault();go_()}};$('dm2').classList.remove('hide');$('sp').focus()}
+function logout(){Q.then(()=>location.href='/logout')}
+
+
+function newDay(){$('i_d').value='';E=null;U=false;$('xh').innerHTML='';$('del').classList.add('hide');$('pvn').textContent='Choose a date.'}
+function flash(t,id){const e=$(id||'msg');e.textContent=t;setTimeout(()=>e.textContent='',3500)}
+function saveE(){if(!E){flash('Choose a date first.');return}if(!U||!auth()){flash('You can only save your own sheet.');return}
+const r=JSON.parse(JSON.stringify(E));['exp','pay'].forEach(k=>r[k]=r[k].map((x,i)=>({...x,i})).filter(x=>x.l||num(x.a)).map(x=>{const o={l:x.l,a:num(x.a),i:x.i};if(x.f!=null&&x.f!=='')o.f=x.f;if(k=='pay'){o.t=x.t||'oth';o.m=SM[o.t]?(x.m||''):'';if(plist('pay',o.t)&&x.p)o.p=x.p;if(REF.includes(o.t)&&x.r)o.r=x.r}else{o.c=x.c||'';if((o.c=='off'||o.c=='exd')&&x.n)o.n=x.n;if(o.c=='dkt'&&x.m)o.m=x.m;if(o.c=='exd'&&x.r)o.r=x.r;if(o.c=='emx'&&x.p)o.p=x.p}return o}));
+D[r.d]=r;relink();sv();E=JSON.parse(JSON.stringify(D[r.d]));cm=+r.d.slice(5,7);sheet();upd();$('del').classList.toggle('hide',!A);flash('Saved.')}
+let dc=0;function delE(){if(!E||!A)return;if(!U){flash('Open the sheet first.');return}if(!dc){dc=1;$('del').textContent='Click again to confirm';setTimeout(()=>{dc=0;$('del').textContent='Delete this day'},3000);return}delete D[E.d];relink();sv();dc=0;$('del').textContent='Delete this day';newDay();flash('Deleted.')}
+/* users */
+function tabsUI(){$('who').textContent=ME?'Signed in: '+ME.name+(A?' (admin)':''):'';for(let i=3;i<=6;i++)$('t'+i).classList.toggle('hide',!A);if(E)loadDay(1)}
+function usx(){if(ME)svu();const c=$('i_cs').value;$('i_cs').innerHTML=nmOpts(c);$('al_u').innerHTML=US.map(u=>'<option value="'+u.id+'">'+esc(u.name)+'</option>').join('')}
+const ndays=id=>Object.values(D).filter(r=>(r.cs||0)==id).length;
+function usersUI(){const o=(v,t,c)=>'<option value="'+v+'"'+(v==c?' selected':'')+'>'+t+'</option>';
+$('ut').innerHTML='<tr><th>NAME</th><th>ROLE</th><th>NEW PASSWORD</th><th></th></tr>'+US.map(u=>'<tr><td><input id="un'+u.id+'" value="'+esc(u.name)+'"></td><td><select id="ur'+u.id+'">'+o('cashier','Cashier',u.role)+o('admin','Admin',u.role)+'</select></td><td><input id="up'+u.id+'" type="text" class="pw" autocomplete="off" placeholder="leave blank to keep"></td><td><button class="b" onclick="usv('+u.id+')">Save</button><button class="b r" onclick="udl('+u.id+')">Delete</button><span class="msg" id="um'+u.id+'"></span></td></tr>').join('')+'<tr><td><input id="nn" placeholder="New user name"></td><td><select id="nr">'+o('cashier','Cashier')+o('admin','Admin')+'</select></td><td><input id="np" type="text" class="pw" autocomplete="off" placeholder="Password (4+ characters)"></td><td><button class="b" onclick="uad()">Add user</button><span class="msg" id="uma"></span></td></tr>';pplUI()}
+function uok(name,id,pw,need){name=name.trim();if(!name)return'Enter a name.';if(US.some(u=>u.id!=id&&u.name.toLowerCase()==name.toLowerCase()))return'That name is already used.';if((need||pw)&&pw.length<4)return'Password needs 4+ characters.';return''}
+function usv(id){const u=usr(id),n=$('un'+id).value,r=$('ur'+id).value,p=$('up'+id).value,e=uok(n,id,p,0),m='um'+id;
+if(e)return flash(e,m);if(r!=u.role){if(u.role=='admin'&&admins().length<2)return flash('There must be one admin.',m);if(u.role=='cashier'&&ndays(id))return flash('Has saved days - cannot become admin.',m);if(u.role=='admin'&&cashiers().length&&false)return}
+u.name=n.trim();u.role=r;if(p)u.pw=p;if(A&&A.id==id&&r!='admin'){A=null}usx();tabsUI();if(!A){tab(1);return}usersUI();flash('Saved.',m)}
+let ud=-1;function udl(id){const u=usr(id),m='um'+id;if(A&&A.id==id)return flash('You cannot delete yourself.',m);if(u.role=='admin'&&admins().length<2)return flash('There must be one admin.',m);if(u.role=='cashier'&&cashiers().length<2)return flash('There must be one cashier.',m);if(u.role=='cashier'&&ndays(id))return flash(ndays(id)+' saved days - rename instead.',m);
+if(ud!=id){ud=id;return flash('Click Delete again to confirm.',m)}US=US.filter(x=>x.id!=id);ud=-1;usx();usersUI()}
+function uad(){const n=$('nn').value,p=$('np').value,e=uok(n,-1,p,1);if(e)return flash(e,'uma');US.push({id:Math.max(...US.map(u=>u.id))+1,name:n.trim(),pw:p,role:$('nr').value});usx();usersUI();flash('User added.','uma')}
+/* report 2 */
+function r2(){const mo=+$('r2m').value,rs=mo?dmo(Y,mo):Object.keys(D).filter(k=>k.startsWith(Y+'-')).sort().map(k=>D[k]),m={};
+$('r2h').textContent='PAYMENTS BY CATEGORY - '+(mo?MN[mo-1].toUpperCase()+' '+Y:'WHOLE YEAR '+Y);$('r2h2').textContent='BY '+(mo?'DAY':'MONTH');
+rs.forEach(r=>(r.pay||[]).forEach(x=>{const t=x.t||'oth',k=t+'|'+(SM[t]?(x.m||''):''),o=m[k]=m[k]||{n:0,a:0};o.n++;o.a+=num(x.a)}));
+const A1=[];let tn=0,ta=0;
+PC.forEach(c=>{const t=c[0];if(SM[t]){const sb=SM[t].concat([['','Not set']]).map(s=>[s[1],m[t+'|'+s[0]]||{n:0,a:0}]),n=sb.reduce((a,s)=>a+s[1].n,0),a=sb.reduce((a,s)=>a+s[1].a,0);A1.push([c[1],n,a,1]);sb.forEach(s=>{if(s[1].n)A1.push(['    '+s[0],s[1].n,s[1].a,0])});tn+=n;ta+=a}else{const o=m[t+'|']||{n:0,a:0};A1.push([c[1],o.n,o.a,1]);tn+=o.n;ta+=o.a}});
+A1.push(['TOTAL PAYMENTS',tn,ta,2]);R2A=A1;
+const g=mo?rs.map(r=>[fd(r.d)+' '+un(r.cs||0),[r]]):MN.map((n,i)=>[n,dmo(Y,i+1)]).filter(x=>x[1].length),
+B=g.map(x=>{const s=PC.map(c=>x[1].reduce((a,r)=>a+(r.pay||[]).reduce((b,p)=>b+((p.t||'oth')==c[0]?num(p.a):0),0),0));return[x[0],...s,s.reduce((a,b)=>a+b,0)]}),tt=[];
+for(let i=1;i<=PC.length+1;i++)tt.push(B.reduce((a,b)=>a+b[i],0));B.push(['TOTAL',...tt]);R2B=B;
+$('r2a').innerHTML='<tr><th>CATEGORY</th><th>ITEMS</th><th>AMOUNT</th></tr>'+A1.map(r=>'<tr'+(r[3]==2?' class="t"':'')+'><td'+(r[3]==1?' style="font-weight:bold"':'')+'>'+esc(r[0]).replace(/ /g,'&nbsp;')+'</td><td>'+r[1]+'</td><td>'+fm(r[2])+'</td></tr>').join('');
+$('r2b').innerHTML='<tr><th>'+(mo?'DATE':'MONTH')+'</th>'+PCS.map(h=>'<th>'+h.toUpperCase()+'</th>').join('')+'<th>TOTAL</th></tr>'+(B.length>1?B.map((r,j)=>'<tr'+(j==B.length-1?' class="t"':'')+'><td>'+esc(r[0])+'</td>'+r.slice(1).map(v=>'<td>'+fm(v)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="11">No entries.</td></tr>');R2S=r2x(rs);r2s(R2S)}
+let R2S=[];
+function r2x(rs){const pl=[],xl=[],S=[];rs.forEach(r=>{(r.pay||[]).forEach(x=>pl.push({...x,d:r.d}));(r.exp||[]).forEach(x=>xl.push({...x,d:r.d}))});
+const ecat=x=>x.c||(mname(x.l,PE.emp)?'emx':''),sm=a=>a.reduce((s,x)=>s+num(x.a),0);
+const eb=EC.map(c=>{const a=xl.filter(x=>ecat(x)==c[0]);return[c[1],''+a.length,sm(a)]}),ns=xl.filter(x=>!ecat(x));eb.push(['Not set',''+ns.length,sm(ns)]);eb.push(['TOTAL EXPENSES',''+xl.length,sm(xl)]);S.push({t:'EXPENSES BY CATEGORY',h:['CATEGORY','ITEMS','AMOUNT'],b:eb});
+const ex=xl.filter(x=>ecat(x)=='exd');S.push({t:'EXPIRED MEDICINE - RECEIPT NUMBER AND AMOUNT',h:['DATE','MEDICINE','RECEIPT NO','AMOUNT'],b:ex.map(x=>[fd(x.d),x.l,x.r||'',num(x.a)]).concat([['TOTAL','','',sm(ex)]])});
+
+const nm=(x,list,none)=>{const p=list.find(y=>y.id==x.p)||mname(x.l,list);return p?p.name:(none===null?(String(x.l||'').trim().toUpperCase()||'(no description)'):none)},
+grp=(items,list,none,mk,tot)=>{const g={};items.forEach(x=>{const n=nm(x,list,none);(g[n]=g[n]||[]).push(x)});const b=[];let all=[];Object.keys(g).sort().forEach(n=>{g[n].forEach(x=>b.push(mk(n,x)));b.push(tot('TOTAL '+n,g[n]));all=all.concat(g[n])});if(b.length)b.push(tot('TOTAL ALL',all));return b};
+S.push({t:'SUPPLIER PAYMENTS - METHOD AND REFERENCE ID',h:['SUPPLIER','DATE','METHOD','REFERENCE ID','AMOUNT'],b:grp(pl.filter(x=>(x.t||'oth')=='sup'),PE.sup,null,(n,x)=>{const m=SM.sup.find(o=>o[0]==x.m);return[n,fd(x.d),m?m[1]:'Not set',x.r||'',num(x.a)]},(l,a)=>[l,'','','',sm(a)])});
+{const g={};pl.filter(x=>x.t=='adv'||x.t=='erc').forEach(x=>{const n=nm(x,PE.emp,'(No employee set)');(g[n]=g[n]||[]).push(x)});
+const b=[],bd=[];let ta=0,tc=0;Object.keys(g).sort().forEach(n=>{const a=g[n].filter(x=>x.t=='adv'),r=g[n].filter(x=>x.t=='erc'),ad=sm(a),rc=sm(r);ta+=ad;tc+=rc;
+b.push([n,ad,rc,ad+rc]);bd.push({1:['Advances','DESCRIPTION',a.map(x=>[x.d,x.l,x.a])],2:['Receipts','RECEIPT NO',r.map(x=>[x.d,x.r||'Not set',x.a])]})});
+if(b.length)b.push(['TOTAL ALL',ta,tc,ta+tc]);
+S.push({t:'EMPLOYEE ADVANCE AND RECEIPTS',h:['EMPLOYEE','ADVANCE AMOUNT','RECEIPT AMOUNT','TOTAL (ADVANCE + RECEIPTS)'],b,bd})}
+{const g={};pl.filter(x=>x.t=='crc').forEach(x=>{const n=nm(x,PE.cus,'(No customer set)');(g[n]=g[n]||[]).push(x)});
+const b=[],bd=[];let t=0;Object.keys(g).sort().forEach(n=>{const v=sm(g[n]);t+=v;b.push([n,v]);bd.push({1:['Receipts','RECEIPT NO',g[n].map(x=>[x.d,x.r||'Not set',x.a])]})});
+if(b.length)b.push(['TOTAL ALL',t]);S.push({t:'CUSTOMER RECEIPTS DUE',h:['CUSTOMER','RECEIPT AMOUNT'],b,bd})}
+return S}
+function r2s(S){$('r2x').innerHTML=S.map(s=>'<div class="c"><h2>'+s.t+'</h2><div class="sc"><table><tr>'+s.h.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+(s.b.length?s.b.map((r,i)=>'<tr'+(String(r[0]).startsWith('TOTAL')?' class="t"':'')+'>'+r.map((v,j)=>'<td'+(s.bd&&s.bd[i]&&s.bd[i][j]&&s.bd[i][j][2].length?' data-bd="'+S.indexOf(s)+','+i+','+j+'" title="Right-click for breakdown" style="cursor:context-menu;text-decoration:underline dotted"':'')+'>'+(typeof v=='number'?fm(v):esc(v))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+s.h.length+'">No entries.</td></tr>')+'</table></div></div>').join('')}
+/* people */
+const nid=k=>({emp:'e',cus:'c',sup:'s'}[k])+(Math.max(0,...PE[k].map(x=>+x.id.slice(1)))+1);
+const MT={emp:'Employee',sup:'Supplier',cus:'Customer'};
+function pplUI(){let box=$('mem');if(!box){box=document.createElement('div');box.id='mem';box.className='c';[...$('v7').children].forEach(n=>n.classList.add('hide'));$('v7').prepend(box)}
+box.innerHTML='<h2>Add a member</h2><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label>NAME</label><input id="memn" autocomplete="off" onkeydown="if(event.key==\'Enter\')addMember()"></div><div><label>TYPE</label><select id="mtype"><option value="">- choose -</option>'+Object.keys(MT).map(k=>'<option value="'+k+'">'+MT[k]+'</option>').join('')+'</select></div><button class="b" onclick="addMember()">Add member</button><span class="msg" id="memm"></span></div><h2>Members</h2>'+(A?'<p>'+Object.keys(MT).map(k=>'<button class="b s" onclick="hv(\''+k+'\')">Add '+MT[k].toLowerCase()+' names found in saved days</button><span class="msg" id="pmh_'+k+'"></span>').join(' ')+'</p>':'')+'<div class="sc"><table><tr><th>NAME</th><th>TYPE</th><th></th></tr>'+Object.keys(MT).flatMap(k=>PE[k].map(x=>'<tr><td><input id="pn_'+x.id+'" value="'+esc(x.name)+'"'+(A?'':' readonly')+'></td><td>'+MT[k]+'</td><td>'+(A?'<button class="b" onclick="psv(\''+k+'\',\''+x.id+'\')">Save</button><button class="b r" onclick="pdl(\''+k+'\',\''+x.id+'\')">Delete</button>':'')+'<span class="msg" id="pm_'+x.id+'"></span></td></tr>')).join('')+'</table></div>'}
+function addMember(){const n=$('memn').value,k=$('mtype').value,e=!k?'Choose a type.':pok(k,n,'');if(e)return flash(e,'memm');PE[k].push({id:nid(k),name:n.trim()});svp();pplUI();flash(n.trim()+' added as '+MT[k].toLowerCase()+'.','memm');$('memn').focus()}
+function pok(k,name,id){name=name.trim();if(!name)return'Enter a name.';if(PE[k].some(x=>x.id!=id&&x.name.toLowerCase()==name.toLowerCase()))return'That name is already used.';return''}
+function renameIn(days,k,id,old,neu){const re=new RegExp('(^|[^A-Z0-9])'+old.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Z0-9])','g');
+days.forEach(r=>['pay','exp'].forEach(g=>(r[g]||[]).forEach(x=>{if(!x.p){const uses=g=='pay'?plist('pay',x.t)===PE[k]:k=='emp'&&(x.c=='emx'||!x.c),m=uses&&mname(x.l,PE[k]);if(!m||m.id!=id)return;x.p=id}
+if(x.p==id)x.l=String(x.l||'').toUpperCase().replace(re,(m,b)=>b+neu.toUpperCase())})))}
+function psv(k,id){const neu=$('pn_'+id).value.trim(),e=pok(k,neu,id);if(e)return flash(e,'pm_'+id);const who=PE[k].find(x=>x.id==id),old=who.name;
+if(old!=neu){const clean=!dirty();renameIn(Object.values(D),k,id,old,neu);if(E){renameIn([E],k,id,old,neu);if(clean)snap=JSON.stringify(E)}sv()}
+who.name=neu;svp();pplUI();flash('Saved.','pm_'+id)}
+const pused=id=>Object.values(D).reduce((n,r)=>n+(r.pay||[]).concat(r.exp||[]).filter(x=>x.p==id).length,0);
+let pd='';function pdl(k,id){const n=pused(id);if(n)return flash(n+' saved lines use this name - cannot delete.','pm_'+id);if(pd!=id){pd=id;return flash('Click Delete again to confirm.','pm_'+id)}PE[k]=PE[k].filter(x=>x.id!=id);pd='';svp();pplUI()}
+function hv(k){const f={};Object.values(D).forEach(r=>(r.pay||[]).forEach(x=>{const t=x.t;if(k=='sup'?t=='sup':(t=='sal'||t=='adv'||t=='erc')){const w=String(x.l||'').toUpperCase().replace(/S7UPPLIER/g,'SUPPLIER').replace(/\b(SUPPLIER|SUPPLIE\w*|SUPPLIW\w*|ADVANCE|SALARY|BALANCE|ONLY|RECEIPT|PENDING|PAID|COLLECTED|NOT|CREDITED|DR|MR|MRS|TO|THE|OF|FOR|BANK|MPESA|CASH)\b/g,' ').replace(/[^A-Z ]/g,' ').trim().split(/\s+/).filter(Boolean).slice(0,k=='sup'?2:1).join(' ');if(w.length>2)f[w]=1}}));
+let n=0;Object.keys(f).sort().forEach(w=>{const nm=w.split(' ').map(a=>a[0]+a.slice(1).toLowerCase()).join(' ');if(!PE[k].some(x=>x.name.toLowerCase()==nm.toLowerCase())){PE[k].push({id:nid(k),name:nm});n++}});svp();pplUI();flash(n+' names added - please check them and delete any wrong ones.','pmh_'+k)}
+function pad(k){const n=$('pa_'+k).value,e=pok(k,n,'');if(e)return flash(e,'pma_'+k);PE[k].push({id:nid(k),name:n.trim()});svp();pplUI();flash('Added.','pma_'+k)}
+function pdf2(){if(!(window.jspdf&&window.jspdf.jsPDF)){flash('PDF library did not load - check internet or use Print.','pm2');return}
+try{r2();const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),st={fontSize:8,cellPadding:1.5,halign:'right'},hs={fillColor:[47,85,151],halign:'center'},mo=+$('r2m').value;
+doc.setFontSize(15);doc.text('Payments report - '+(mo?MN[mo-1]+' '+Y:'Whole year '+Y),12,13);
+doc.autoTable({startY:18,head:[['CATEGORY','ITEMS','AMOUNT']],body:R2A.map(r=>[r[0],r[1],pf(r[2])]),styles:st,headStyles:hs,columnStyles:{0:{halign:'left'}},margin:{left:12,right:12},tableWidth:150,didParseCell:d=>{if(d.section=='body'&&R2A[d.row.index][3]>0)d.cell.styles.fontStyle='bold'}});
+doc.addPage();doc.setFontSize(12);doc.text('By '+(mo?'day':'month'),12,13);
+doc.autoTable({startY:16,head:[[mo?'DATE':'MONTH',...PCS,'TOTAL']],body:R2B.map(r=>r.map((v,i)=>i?pf(v):v)),styles:{...st,fontSize:7},headStyles:hs,columnStyles:{0:{halign:'left'}},margin:{left:12,right:12},didParseCell:d=>{if(d.section=='body'&&d.row.index==R2B.length-1)d.cell.styles.fontStyle='bold'}});
+R2S.forEach(s=>{let y=doc.lastAutoTable?doc.lastAutoTable.finalY+9:20;if(y>165){doc.addPage();y=14}doc.setFontSize(11);doc.text(s.t,12,y);doc.autoTable({startY:y+2,head:[s.h],body:s.b.map(r=>r.map(v=>typeof v=='number'?pf(v):v)),styles:{...st,fontSize:7},headStyles:hs,columnStyles:{0:{halign:'left'}},margin:{left:12,right:12},didParseCell:d=>{if(d.section=='body'&&String(s.b[d.row.index][0]).startsWith('TOTAL'))d.cell.styles.fontStyle='bold'}})});
+doc.save('payments-report-'+(mo?String(mo).padStart(2,'0'):'year')+'-'+Y+'.pdf');flash('PDF created.','pm2')}catch(e){flash('Could not create PDF: '+e.message,'pm2')}}
+/* import */
+/*PARSE*/
+const MS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function dayOf(name,dm,yy){yy=yy||Y;const u=name.toUpperCase(),a=[...u.matchAll(/(\d{1,2})\s*(?:ST|ND|RD|TH)/g)];if(!a.length)return'';const l=a[a.length-1],after=u.slice(l.index+l[0].length);let mo=dm;MS.forEach((m,i)=>{if(after.includes(m))mo=i+1});
+const d=new Date(yy,mo-1,+l[1]);return d.getMonth()==mo-1?yy+'-'+String(mo).padStart(2,'0')+'-'+String(+l[1]).padStart(2,'0'):''}
+function P(ws,X){if(!ws['!ref'])return null;const g=(r,c)=>{const x=ws[X.utils.encode_cell({r,c})];return x?x.v:undefined},R=X.utils.decode_range(ws['!ref']),N=v=>typeof v=='number'?v:0,T=v=>String(v==null?'':v).trim().toLowerCase(),h={};
+for(let r=0;r<Math.min(4,R.e.r+1);r++)for(let c=R.s.c;c<=R.e.c;c++){const t=T(g(r,c));if(['expenses','payments','carried forward'].includes(t)&&!h[t])h[t]=[r,c]}
+if(!h['carried forward']||!h.expenses||!h.payments)return null;const cc=h['carried forward'][1],lab={};
+for(let r=R.s.r;r<=R.e.r;r++){const t=T(g(r,cc));if(t&&!(t in lab))lab[t]=r}
+const f=k=>k in lab?N(g(lab[k],cc+1)):0,L=hd=>{const o=[];for(let r=hd[0]+2;r<=R.e.r;r++){const t=T(g(r,hd[1]));if(t=='total')break;const a=g(r,hd[1]+1);if(typeof a=='number'&&a!==0)o.push({l:String(g(r,hd[1])==null?'(no description)':g(r,hd[1])).trim(),a})}return o};
+return{n50:f('50s'),n100:f('100s'),n200:f('200s'),n500:f('500s'),coins:f('coins'),thou:f('thousands'),prev:f('carried forward prev'),mpesa:f('mpesa'),pesapal:f('pesapal'),system:f('system'),exp:L(h.expenses),pay:L(h.payments)}}
+/*END*/
+let WB=null,IM=[];
+function pick(f){if(!f)return;const rd=new FileReader();
+if(/\.json$/i.test(f.name)){rd.onload=()=>{try{const o=JSON.parse(rd.result);Object.assign(D,o.rows||o);if(o.people&&o.people.emp){PE=o.people;PE.sup=PE.sup||[];svp()}sv();$('ib').classList.remove('hide');flash('Backup restored.','imsg')}catch(e){flash('Not a valid backup file.','imsg')}};rd.readAsText(f);return}
+rd.onload=()=>{try{WB=XLSX.read(rd.result,{type:'array'})}catch(e){WB=null;$('imt').innerHTML='<tr><td>Could not read this file.</td></tr>';return}
+const m=(f.name+' '+WB.SheetNames.join(' ')).toUpperCase().match(/JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC/);dm0=m?MS.indexOf(m[0])+1:7;$('dm').value=dm0;const ym=(f.name+' '+WB.SheetNames.join(' ')).match(/20[2-4]\d/);$('dy').value=ym?ym[0]:Y;pv()};rd.readAsArrayBuffer(f)}
+function pv(){if(!WB)return;const dm=+$('dm').value;IM=[];const seen={};
+WB.SheetNames.forEach(n=>{const r=P(WB.Sheets[n],XLSX);if(!r)return;r.d=dayOf(n,dm,+$('dy').value);r.src=n;r.pay.forEach(x=>Object.assign(x,guess(x.l)));r.exp.forEach(x=>{x.c=eguess(x.l)});const c=calc(r),k=[r.mpesa,r.pesapal,r.system,c.cf,c.pay].join('|'),fl=[];
+if(!r.mpesa&&!r.system){fl.push('No M-Pesa/system figures')}if(seen[k]){fl.push('Same figures as '+seen[k])}else seen[k]=n;if(!r.d)fl.push('Set the date');
+r.ok=!fl.some(x=>/^(No M|Same)/.test(x))&&!!r.d;r.fl=fl;IM.push(r)});assign();rv()}
+/* cashier of each day: the earlier day whose C.F equals this day's prev; otherwise the other cashier */
+function assign(){const tmp={...D};IM.forEach(r=>{if(r.ok&&r.d)tmp[r.d]=r});let last=null;const hist=[];
+Object.keys(tmp).sort().forEach(k=>{const r=tmp[k];if(r.src!==undefined){let m=null;if(r.prev>0)for(let i=hist.length-1;i>=0;i--)if(Math.abs(calc(hist[i]).cf-r.prev)<0.5){m=hist[i];break}
+r.cs=m?(m.cs||0):(last?nextCs(last.cs||0):(cashiers()[0]||{id:0}).id)}hist.push(r);last=r})}
+function rv(){const md=$('pmode').value,tmp={...D};IM.forEach(r=>{if(r.ok&&r.d)tmp[r.d]=r});const p={};
+Object.keys(tmp).sort().forEach(k=>{const r=tmp[k],c=r.cs||0;if(r.src!==undefined){r.eff=(md=='y'||!r.prev)&&p[c]?calc(p[c]).cf:r.prev;p[c]={...r,prev:r.eff}}else p[c]=r});
+IM.forEach(r=>{if(!(r.ok&&r.d))r.eff=r.prev});
+$('imt').innerHTML='<tr><th></th><th>TAB</th><th>DATE</th><th>CASHIER</th><th>SHEET PREV</th><th>PREV USED</th><th>SYSTEM</th><th>VARIANCE</th><th>STATUS</th><th>NOTES</th></tr>'+(IM.map((r,i)=>{const c=calc({...r,prev:r.eff}),df=r.ok&&Math.abs(r.eff-r.prev)>0.005,fl=r.fl.slice();if(Math.abs(c.v)>50000)fl.push('Unusual variance - check');if(df)fl.push('Sheet prev differs from this cashier previous C.F');if(D[r.d])fl.push('will update saved day');
+return'<tr><td><input type="checkbox" '+(r.ok?'checked':'')+' onchange="IM['+i+'].ok=this.checked;assign();rv()" style="width:auto"></td><td>'+esc(r.src)+'</td><td><input type="date" value="'+r.d+'" min="2020-01-01" max="2040-12-31" onchange="IM['+i+'].d=this.value;assign();rv()" style="width:150px"></td><td><select style="width:120px" onchange="IM['+i+'].cs=+this.value;rv()">'+nmOpts(r.cs||0)+'</select></td><td>'+pf(r.prev)+'</td><td>'+pf(r.eff)+'</td><td>'+pf(r.system)+'</td><td>'+fm(c.v)+'</td><td>'+bd(c.s)+'</td><td class="fl" style="text-align:left">'+esc(fl.join('; '))+'</td></tr>'}).join('')||'<tr><td colspan="10">No day tabs found in this file.</td></tr>');
+$('ib').classList.toggle('hide',!IM.length)}
+function commit(){const md=$('pmode').value;let a=0,u=0,last='';IM.forEach(r=>{if(!r.ok||!/^20[2-4]\d-/.test(r.d||''))return;const o={...r};['ok','fl','src','eff'].forEach(k=>delete o[k]);o.n=r.src;o.ap=(md=='y'||!r.prev)?1:0;D[r.d]?u++:a++;D[r.d]=o;last=r.d});relink();sv();
+if(last){cm=+last.slice(5,7);setY(+last.slice(0,4),1)}flash(a+' added, '+u+' updated.','imsg');if(a+u)setTimeout(()=>tab(1),900)}
+function relink(){const p={};Object.keys(D).sort().forEach(k=>{const r=D[k],c=r.cs||0;if(r.ap&&p[c])r.prev=calc(p[c]).cf;p[c]=r})}
+const lastDay=d=>{const p=Object.keys(D).filter(x=>x<d).sort();return p.length?D[p[p.length-1]]:null};
+const lastBefore=(d,c)=>{const p=Object.keys(D).filter(x=>x<d&&(D[x].cs||0)==c).sort();return p.length?D[p[p.length-1]]:null};
+function bk(){const b=new Blob([JSON.stringify({year:Y,rows:D,users:US,people:PE})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cashrec-backup.json';a.click()}
+/* report */
+const HD=['DATE','C.F PREV','C.F TOTAL','EXPENSES','PAYMENTS','CURRENT CASH','M-PESA','TRAN','PESAPAL','PHYSICAL','SYSTEM','VARIANCE','STATUS'];
+const cells=(t,s,nc)=>(nc?'<td></td><td></td>':'<td>'+pf(t.pv)+'</td><td>'+pf(t.cf)+'</td>')+[t.exp,t.pay,t.cash,t.m,t.tr,t.p,t.phys,t.sys,t.v].map(v=>'<td>'+fm(v)+'</td>').join('')+'<td>'+(s?bd(s):'')+'</td>';
+function rep(){$('rm').value=rm;const rs=dmo(Y,rm),t=tot(rs);$('mh').textContent='MONTHLY REPORT - '+MN[rm-1].toUpperCase()+' '+Y;
+$('kp').innerHTML=[['TOTAL SYSTEM',pf(t.sys)],['TOTAL PHYSICAL',pf(t.phys)],['NET VARIANCE',pf(t.v)],['MONTH STATUS',rs.length?bd(stt(t.v)):'-'],['EXCESS / SHORT DAYS',rs.filter(r=>calc(r).s=='EXCESS').length+' / '+rs.filter(r=>calc(r).s=='SHORT').length]].map(k=>'<div><small>'+k[0]+'</small><p>'+k[1]+'</p></div>').join('');
+$('mt').innerHTML='<tr>'+HD.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+(rs.map(r=>'<tr><td>'+fd(r.d)+' <small>C'+((r.cs||0)+1)+'</small></td>'+cells(tot([r]),calc(r).s)+'</tr>').join('')||'<tr><td colspan="13">No entries for this month.</td></tr>')+'<tr class="t"><td>MONTH TOTAL</td>'+cells(t,rs.length?stt(t.v):'',1)+'</tr>';
+let all=[];const yr=MN.map((n,i)=>{const x=dmo(Y,i+1);all=all.concat(x);return'<tr><td>'+n+'</td>'+(x.length?cells(tot(x),stt(tot(x).v),1):'<td colspan="12"></td>')+'</tr>'}).join(''),yt=tot(all);
+$('yt').innerHTML='<tr><th>MONTH</th>'+HD.slice(1).map(h=>'<th>'+h+'</th>').join('')+'</tr>'+yr+'<tr class="t"><td>YEAR TOTAL</td>'+cells(yt,all.length?stt(yt.v):'',1)+'</tr>'}
+function pdf(){if(!(window.jspdf&&window.jspdf.jsPDF)){flash('PDF library did not load - check internet or use Print.','pm');return}
+try{const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),rs=dmo(Y,rm),t=tot(rs);
+const row=(l,x,s,nc)=>[l,nc?'':pf(x.pv),nc?'':pf(x.cf),pf(x.exp),pf(x.pay),pf(x.cash),pf(x.m),pf(x.tr),pf(x.p),pf(x.phys),pf(x.sys),pf(x.v),s||''];
+const o=b=>({startY:b,styles:{fontSize:7,cellPadding:1.5,halign:'right'},headStyles:{fillColor:[47,85,151],halign:'center'},columnStyles:{0:{halign:'left'},12:{halign:'center'}},margin:{left:12,right:12},
+didParseCell:d=>{if(d.section=='body'){if(d.cell.raw=='SHORT')d.cell.styles.textColor=[179,38,30];if(d.cell.raw=='EXCESS')d.cell.styles.textColor=[10,122,61];if(d.column.index==11&&String(d.cell.raw).startsWith('('))d.cell.styles.textColor=[179,38,30]}}});
+doc.setFontSize(15);doc.text('Daily Cash Reconciliation '+Y,12,13);doc.setFontSize(9);doc.text('Total system '+pf(t.sys)+'   Total physical '+pf(t.phys)+'   Net variance '+pf(t.v)+'   Status '+(rs.length?stt(t.v):'-'),12,19);
+doc.setFontSize(11);doc.text('MONTHLY REPORT - '+MN[rm-1].toUpperCase()+' '+Y,12,26);
+const mb=rs.map(r=>row(fd(r.d)+' C'+((r.cs||0)+1),tot([r]),calc(r).s));mb.push(row('MONTH TOTAL',t,rs.length?stt(t.v):'',1));doc.autoTable({...o(29),head:[HD],body:mb});
+doc.addPage();doc.setFontSize(11);doc.text('YEAR '+Y,12,13);let all=[];const yb=MN.map((n,i)=>{const x=dmo(Y,i+1);all=all.concat(x);return x.length?row(n,tot(x),stt(tot(x).v),1):[n,'','','','','','','','','','','','']});yb.push(row('YEAR TOTAL',tot(all),all.length?stt(tot(all).v):'',1));
+doc.autoTable({...o(16),head:[['MONTH',...HD.slice(1)]],body:yb});doc.save('cash-reconciliation-'+Y+'-'+String(rm).padStart(2,'0')+'.pdf');flash('PDF created.','pm')}catch(e){flash('Could not create PDF: '+e.message,'pm')}}
+$('r2m').innerHTML='<option value="0">Whole year</option>'+MN.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');$('r2m').value=cm;
+const yo=[];for(let y=2020;y<=2040;y++)yo.push('<option value="'+y+'">'+y+'</option>');$('ysel').innerHTML=$('dy').innerHTML=yo.join('');$('dy').value=Y;setY(Y,1);
+usx();ME=usr(BOOT.me);A=ME.role=='admin'?ME:null;mig();
+{const v=document.createElement('div');v.id='v7';v.className='hide';$('v6').after(v);[...$('v6').children].slice(1).forEach(n=>v.appendChild(n));
+const b=document.createElement('button');b.id='t7';b.className=$('t6').className;b.classList.remove('hide','on');b.textContent='Members';b.onclick=()=>{pplUI();tab(7)};$('t6').after(b);
+if(!A){const st=document.createElement('style');st.textContent='#v7 td .b:not([onclick^="pad"]){display:none}';document.head.appendChild(st)}}
+tabsUI();tab(1);
+</script></body></html>
