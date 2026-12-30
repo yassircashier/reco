@@ -7,8 +7,23 @@ import { join } from 'node:path';
 interface User { id: number; name: string; pw: string; role: 'admin' | 'cashier' }
 interface Session { uid: number; tail: string; until: number }
 type Day = Record<string, any>;
-const dir = import.meta.dirname, file = join(dir, 'cashrec.db');
-if (existsSync(file)) { mkdirSync(join(dir, 'backups'), { recursive: true }); copyFileSync(file, join(dir, 'backups', `cashrec-${new Date().toISOString().slice(0, 10)}.db`)); }
+const dir = import.meta.dirname;
+
+// Local default: keep the existing database beside server.ts.
+// Railway: set DATA_DIR=/data and attach a persistent volume at /data.
+const dataDir = process.env.DATA_DIR || dir;
+mkdirSync(dataDir, { recursive: true });
+
+const file = join(dataDir, 'cashrec.db');
+const backupDir = join(dataDir, 'backups');
+
+// Keep a startup backup when a database already exists.
+if (existsSync(file)) {
+  mkdirSync(backupDir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  copyFileSync(file, join(backupDir, `cashrec-${stamp}.db`));
+}
+
 const db = new DatabaseSync(file);
 db.exec(`create table if not exists users(id integer primary key,name text unique collate nocase,pw text,role text);
 create table if not exists days(d text primary key,data text);
@@ -99,8 +114,8 @@ createServer(async (q, res) => {
   try {
     let body = '';
     for await (const c of q) { body += c; if (body.length > 20_000_000) throw new Deny(); }
-    const u = me(q), url = q.url ?? '/';
-    if (url === '/login' && q.method === 'POST') {
+const u = me(q);
+const url = new URL(q.url ?? '/', 'http://localhost').pathname;    if (url === '/login' && q.method === 'POST') {
       const f = new URLSearchParams(body), name = (f.get('u') ?? '').trim(), key = `${q.socket.remoteAddress} ${name.toLowerCase()}`;
       const x = fails.get(key), recent = x && Date.now() - x.t < 300_000;
       if (recent && x.n >= 5) return send(429, form('Too many tries. Wait 5 minutes.'));
@@ -114,7 +129,11 @@ createServer(async (q, res) => {
       const sid = randomBytes(32).toString('hex');
       sessions.set(sid, { uid: user.id, tail: user.pw.slice(-16), until: Date.now() + 3600_000 });
       log(user.name, 'sign in');
-      return send(302, '', { Location: '/', 'Set-Cookie': `sid=${sid}; HttpOnly; SameSite=Strict; Path=/` });
+      const secureCookie = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+      return send(302, '', {
+        Location: '/',
+        'Set-Cookie': `sid=${sid}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600${secureCookie}`
+      });
     }
     if (url === '/login') return send(200, form());
     if (url === '/logout') { sessions.delete(token(q)); return send(302, '', { Location: '/login' }); }
@@ -147,4 +166,13 @@ createServer(async (q, res) => {
     } catch (e) { db.exec('rollback'); throw e; }
     send(200, 'ok');
   } catch (e) { console.error(e); send(e instanceof Deny ? 403 : 400, (e as Error).message); }
-}).listen(8000, process.env.HOST ?? '127.0.0.1', () => console.log('Version 30-Dec-D (passwords 4+). Open http://127.0.0.1:8000'));
+}).listen(
+  Number(process.env.PORT || 8000),
+  process.env.HOST || '0.0.0.0',
+  () => {
+    console.log('Cash Sale Reconciliation server started');
+    console.log(`Host: ${process.env.HOST || '0.0.0.0'}`);
+    console.log(`Port: ${process.env.PORT || 8000}`);
+    console.log(`Database: ${file}`);
+  }
+);
