@@ -1,7 +1,7 @@
 import { createServer, IncomingMessage } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, pbkdf2Sync, timingSafeEqual } from 'node:crypto';
-import { readFileSync, copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, copyFileSync, existsSync, mkdirSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
 interface User { id: number; name: string; pw: string; role: 'admin' | 'cashier' }
@@ -112,6 +112,84 @@ createServer(async (q, res) => {
   const send = (code: number, body = '', head: Record<string, string> = {}) =>
     res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...head }).end(body);
   try {
+    // TEMPORARY: password-protected one-time database migration endpoint.
+    // Remove this block and DB_MIGRATION_TOKEN after the migration is verified.
+    const requestPath = new URL(q.url ?? '/', 'http://localhost').pathname;
+    if (q.method === 'POST' && requestPath === '/__admin/migrate-db') {
+      const expected = process.env.DB_MIGRATION_TOKEN ?? '';
+      const supplied = (q.headers.authorization ?? '').replace(/^Bearer\\s+/i, '');
+      const expectedBytes = Buffer.from(expected, 'utf8');
+      const suppliedBytes = Buffer.from(supplied, 'utf8');
+
+      if (!expected || expectedBytes.length !== suppliedBytes.length ||
+          !timingSafeEqual(expectedBytes, suppliedBytes)) {
+        return send(401, 'Unauthorized');
+      }
+
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const chunk of q) {
+        const part = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        size += part.length;
+        if (size > 10_000_000) throw new Deny('Database upload is too large.');
+        chunks.push(part);
+      }
+
+      const tempFile = `${file}.incoming`;
+      let incoming: DatabaseSync | undefined;
+      try {
+        writeFileSync(tempFile, Buffer.concat(chunks), { flag: 'wx' });
+        incoming = new DatabaseSync(tempFile, { readOnly: true });
+
+        const integrity = incoming.prepare('PRAGMA integrity_check').get() as
+          { integrity_check: string };
+        const tables = incoming.prepare(
+          "SELECT name FROM sqlite_master WHERE type='table'"
+        ).all() as { name: string }[];
+        const required = ['users', 'days', 'people', 'audit'];
+
+        if (integrity.integrity_check !== 'ok' ||
+            !required.every(name => tables.some(t => t.name === name))) {
+          throw new Deny('Database validation failed: required tables or integrity check missing.');
+        }
+
+        // Validate the columns used by this application before replacing the live DB.
+        const expectedColumns: Record<string, string[]> = {
+          users: ['id', 'name', 'pw', 'role'],
+          days: ['d', 'data'],
+          people: ['id', 'data'],
+          audit: ['at', 'user', 'action', 'detail']
+        };
+        for (const [table, columns] of Object.entries(expectedColumns)) {
+          const actual = incoming.prepare(`PRAGMA table_info(${table})`).all() as
+            { name: string }[];
+          if (!columns.every(column => actual.some(item => item.name === column))) {
+            throw new Deny(`Database validation failed for table: ${table}.`);
+          }
+        }
+
+        incoming.close();
+        incoming = undefined;
+
+        // The database is closed before the atomic replacement.
+        db.close();
+        renameSync(tempFile, file);
+
+        res.writeHead(200, {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Connection': 'close'
+        });
+        res.end('Database migration successful. The service is restarting.');
+        res.once('finish', () => process.exit(1));
+        return;
+      } catch (error) {
+        try { incoming?.close(); } catch {}
+        if (existsSync(tempFile)) unlinkSync(tempFile);
+        throw error;
+      }
+    }
+
     let body = '';
     for await (const c of q) { body += c; if (body.length > 20_000_000) throw new Deny(); }
 const u = me(q);
