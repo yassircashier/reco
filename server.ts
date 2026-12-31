@@ -117,7 +117,7 @@ createServer(async (q, res) => {
     const requestPath = new URL(q.url ?? '/', 'http://localhost').pathname;
     if (q.method === 'POST' && requestPath === '/__admin/migrate-db') {
       const expected = process.env.DB_MIGRATION_TOKEN ?? '';
-      const supplied = (q.headers.authorization ?? '').replace(/^Bearer\\s+/i, '');
+      const supplied = (q.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
       const expectedBytes = Buffer.from(expected, 'utf8');
       const suppliedBytes = Buffer.from(supplied, 'utf8');
 
@@ -172,8 +172,10 @@ createServer(async (q, res) => {
         incoming = undefined;
 
         // The database is closed before the atomic replacement.
+        console.log(`Database migration validated (${size} bytes); replacing ${file}.`);
         db.close();
         renameSync(tempFile, file);
+        console.log('Database migration successful; restarting service.');
 
         res.writeHead(200, {
           'Content-Type': 'text/plain; charset=utf-8',
